@@ -13,7 +13,16 @@ const browser = await chromium.launch({
   channel: process.env.NEOSKIN_CHROME_CHANNEL || 'chrome',
   executablePath: process.env.NEOSKIN_CHROME_PATH || undefined,
   headless: true,
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  args: [
+    '--no-sandbox',
+    '--disable-dev-shm-usage',
+    // CI 的无 GPU headless Chrome 需要显式启用软件 WebGL（SwiftShader），
+    // 否则 skinview3d 拿不到 WebGL 上下文会抛错，导致 #previewer 一直为空。
+    '--use-gl=angle',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
+    '--ignore-gpu-blocklist',
+  ],
 })
 
 try {
